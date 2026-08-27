@@ -553,7 +553,7 @@
     <div class="card">
       <form id="check" novalidate>
         <h2>Check your county</h2>
-        <p class="lede">Four questions about your outfit, three about your territory. We text you back the same day.</p>
+        <p class="lede">Four questions about your outfit, three about your territory. Then book the call &mdash; fifteen minutes, and you find out whether the county is open.</p>
 
         <p class="error form-error" id="formError" role="alert" aria-live="polite"></p>
 
@@ -665,7 +665,7 @@
       <div class="confirm" id="confirm" role="status">
         <p class="stamp">Request logged</p>
         <h2>Now pick your fifteen minutes</h2>
-        <p id="confirmLine">We'll text you the same day either way &mdash; whether the county is open or already taken.</p>
+        <p id="confirmLine">Book fifteen minutes and we check the county with you on the call.</p>
         <div class="recap" id="recap"></div>
         <a class="book" id="bookLink" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Book the call</a>
         <p class="mock-tag">Placeholder link &mdash; swap for the real booking URL</p>
@@ -739,7 +739,7 @@
       recap.appendChild(row('Crews', String(data.get('crews'))));
       recap.appendChild(row('Call window', String(data.get('window'))));
       confirmLine.textContent = 'We check ' + county + (state ? ', ' + state : '') +
-        ' against the live territory map and text you the same day either way — whether it is open or already taken.';
+        ' against the live territory map while you are on the call, and tell you straight whether it is open or already taken.';
 
       form.setAttribute('data-hidden', 'true');
       confirmPanel.setAttribute('data-shown', 'true');

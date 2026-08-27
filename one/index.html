@@ -151,7 +151,7 @@
 
   <form id="f" novalidate>
     <h1>Is your county<span>still open?</span></h1>
-    <p class="sub">One tree company markets a county. <b>Tell us yours</b> and we'll text you back today, either way.</p>
+    <p class="sub">One tree company markets a county. <b>Tell us yours</b>, then book fifteen minutes and find out.</p>
 
     <div class="ask">
       <label>
@@ -184,7 +184,7 @@
   <div class="done" id="done" role="status">
     <h2 id="doneHead">Got it</h2>
     <p id="doneBody"></p>
-    <a class="book" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Pick your 15 minutes</a>
+    <a class="book" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Book the call</a>
     <p class="ph">Placeholder link — swap for the real booking URL</p>
   </div>
 </main>
@@ -206,7 +206,7 @@
   county.addEventListener('input', function () {
     var open = county.value.trim().length > 2;
     more.dataset.open = String(open);
-    btn.textContent = open ? 'Send it' : 'Check it';
+    btn.textContent = open ? 'Book the call' : 'Check it';
     county.setAttribute('aria-invalid', 'false');
     err.textContent = '';
   });
@@ -229,16 +229,16 @@
     });
     if (missing.length) {
       err.textContent = missing.indexOf('consent') > -1 && missing.length === 1
-        ? 'Tick the box so we can text you back.'
-        : 'Name and mobile, then we can text you back.';
+        ? 'Tick the box so we can reach you about the call.'
+        : 'Name and mobile, then you can book the call.';
       if (first) first.focus();
       return;
     }
     err.textContent = '';
     document.getElementById('doneHead').textContent = where.toUpperCase();
     document.getElementById('doneBody').textContent =
-      'We check it against the live territory map and text you today, whether it is open or already taken. ' +
-      'If it is open, book fifteen minutes now and we will walk the ZIPs with you.';
+      'Book fifteen minutes and we check it against the live territory map with you on the call. ' +
+      'If it is open, we walk the ZIP list and agree a start date.';
     f.setAttribute('data-hidden', 'true');
     document.getElementById('done').setAttribute('data-shown', 'true');
   });

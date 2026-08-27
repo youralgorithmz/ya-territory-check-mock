@@ -161,7 +161,7 @@
 
   <form id="f" novalidate>
     <h1>One county.<span>One tree co.</span></h1>
-    <p class="sub">Yours if it's open. <b>Three taps and a number</b> — we text you back today.</p>
+    <p class="sub">Yours if it's open. <b>Three taps, then book the call.</b> Fifteen minutes.</p>
 
     <h2>1 · Your county</h2>
     <label class="f">
@@ -186,7 +186,7 @@
     </div>
     <div class="verdict" id="verdict"><b>Straight answer</b><span id="vtext">Tap both and we'll tell you right here whether this is worth your money.</span></div>
 
-    <h2>4 · Where to text you</h2>
+    <h2>4 · Where to reach you</h2>
     <label class="f">
       <span>Name</span>
       <input type="text" name="name" autocomplete="name" required>
@@ -211,7 +211,7 @@
   <div class="done" id="done" role="status">
     <p class="big" id="doneHead">Sent</p>
     <p id="doneBody"></p>
-    <a class="book" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Pick your 15 minutes</a>
+    <a class="book" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Book the call</a>
     <p class="ph">Placeholder link — swap for the real booking URL</p>
   </div>
 
@@ -223,8 +223,7 @@
 </div>
 
 <div class="callbar">
-  <a class="primary" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Book 15 min</a>
-  <button class="ghost" type="button" id="send">Text me instead</button>
+  <button class="primary" type="button" id="book">Book the call</button>
 </div>
 
 <script>
@@ -274,8 +273,8 @@
     });
     if (missing.length) {
       err.textContent = missing.length === 1 && missing[0] === 'consent'
-        ? 'Tick the box so we can text you.'
-        : 'County, name and mobile — then we can text you back.';
+        ? 'Tick the box so we can reach you about the call.'
+        : 'County, name and mobile — then book the call.';
       if (first) { first.focus(); first.scrollIntoView({ block: 'center' }); }
       return;
     }
@@ -283,14 +282,14 @@
     var where = f.elements.county.value.trim().toUpperCase();
     document.getElementById('doneHead').textContent = where;
     document.getElementById('doneBody').textContent =
-      'We check it against the live territory map and text you today, whether it is open or already taken.';
+      'Book fifteen minutes and we check it against the live territory map with you on the call.';
     f.setAttribute('data-hidden', 'true');
     document.getElementById('done').setAttribute('data-shown', 'true');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   f.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
-  document.getElementById('send').addEventListener('click', submit);
+  document.getElementById('book').addEventListener('click', submit);
 })();
 </script>
 
