@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Mock, shared by link only. Keep it out of search results. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Territory Dossier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  /* Version B — the dossier. A survey report, not a landing page. Made to be read and printed. */
+  :root {
+    --stock:   #F4F2EC;   /* report stock, warm neutral */
+    --rule:    #C8C3B4;
+    --rule-2:  #E2DED4;
+    --ink:     #1E1C17;
+    --muted:   #5D5A4F;
+    --oxide:   #99331D;
+    --oxide-s: #99331D12;
+    --seal:    #6B6547;
+
+    --f-head: "Archivo Narrow", "Arial Narrow", Helvetica, sans-serif;
+    --f-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --stock: #16150F; --rule: #3A382C; --rule-2: #262418; --ink: #EAE6D9;
+      --muted: #A09A88; --oxide: #DB7052; --oxide-s: #DB70521A; --seal: #B5AE86;
+    }
+  }
+  :root[data-theme="dark"] {
+    --stock: #16150F; --rule: #3A382C; --rule-2: #262418; --ink: #EAE6D9;
+    --muted: #A09A88; --oxide: #DB7052; --oxide-s: #DB70521A; --seal: #B5AE86;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--stock);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 1.04rem;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .notice {
+    background: var(--oxide); color: #FBF3EF; font-family: var(--f-mono);
+    font-size: 0.72rem; letter-spacing: 0.06em; padding: 0.5rem 1rem; text-align: center;
+  }
+
+  .sheet { max-width: 52rem; margin: 0 auto; padding: clamp(1.6rem, 5vw, 3.5rem) clamp(1.2rem, 5vw, 3rem) 5rem; }
+
+  /* masthead block, set like a filed document */
+  .filed { border-bottom: 2px solid var(--ink); padding-bottom: 0.9rem; }
+  .filed h1 { font-family: var(--f-head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; font-size: clamp(1.7rem, 4.6vw, 2.6rem); line-height: 1.02; margin: 0 0 0.5rem; }
+  .filed .org { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--oxide); margin: 0 0 1.1rem; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem 1.4rem; font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.04em; margin: 1rem 0 0; }
+  .meta div { display: grid; gap: 0.15rem; }
+  .meta dt, .meta .k { color: var(--muted); text-transform: uppercase; font-size: 0.66rem; letter-spacing: 0.12em; }
+  .meta .v { color: var(--ink); }
+
+  /* contents */
+  nav.toc { margin: 2.2rem 0 0; border-left: 2px solid var(--rule); padding-left: 1.1rem; }
+  nav.toc p { font-family: var(--f-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); margin: 0 0 0.5rem; }
+  nav.toc ol { margin: 0; padding-left: 1.2rem; font-family: var(--f-mono); font-size: 0.8rem; }
+  nav.toc li { margin-bottom: 0.2rem; }
+  nav.toc a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  nav.toc a:hover { color: var(--oxide); border-color: var(--oxide); }
+
+  section { margin-top: 3rem; }
+  h2 {
+    font-family: var(--f-head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    font-size: clamp(1.05rem, 2.6vw, 1.3rem); margin: 0 0 1rem; padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--rule); display: flex; gap: 0.8rem; align-items: baseline;
+  }
+  h2 .no { font-family: var(--f-mono); font-size: 0.78rem; color: var(--oxide); font-weight: 400; }
+  h3 { font-family: var(--f-head); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.92rem; margin: 1.6rem 0 0.4rem; }
+  p { margin: 0 0 1rem; max-width: 68ch; }
+  p.lead { font-size: 1.16rem; line-height: 1.55; }
+  p.lead::first-letter { font-family: var(--f-head); font-weight: 700; font-size: 3.1rem; float: left; line-height: 0.78; padding: 0.1em 0.14em 0 0; color: var(--oxide); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.93rem; margin: 0 0 1.2rem; }
+  th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--rule-2); vertical-align: top; }
+  thead th { font-family: var(--f-mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); border-bottom: 1px solid var(--rule); }
+  tbody tr:nth-child(odd) { background: var(--oxide-s); }
+  td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .scroller { overflow-x: auto; }
+
+  .spec { border: 1px solid var(--rule); padding: 1rem 1.2rem; margin: 0 0 1.2rem; }
+  .spec p:last-child { margin-bottom: 0; }
+  .spec .h { font-family: var(--f-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.13em; color: var(--oxide); margin: 0 0 0.5rem; }
+
+  ul.plain { margin: 0 0 1.2rem; padding-left: 1.2rem; }
+  ul.plain li { margin-bottom: 0.35rem; }
+
+  figure { margin: 1.4rem 0; }
+  figure svg { width: 100%; height: auto; display: block; border: 1px solid var(--rule); }
+  figcaption { font-family: var(--f-mono); font-size: 0.7rem; color: var(--muted); margin-top: 0.5rem; letter-spacing: 0.03em; }
+  .cell { fill: none; stroke: var(--rule); stroke-width: 1; }
+  .cell-mine { fill: var(--oxide-s); stroke: var(--oxide); stroke-width: 2; }
+  .cap { font-family: var(--f-mono); font-size: 8px; letter-spacing: 1px; fill: var(--muted); }
+  .cap-on { fill: var(--oxide); }
+
+  blockquote { margin: 1.4rem 0; padding: 0 0 0 1.2rem; border-left: 3px solid var(--seal); font-style: italic; color: var(--ink); max-width: 62ch; }
+
+  /* closing action */
+  .action { margin-top: 3rem; border-top: 2px solid var(--ink); padding-top: 1.4rem; }
+  .action a {
+    display: inline-block; font-family: var(--f-head); font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; font-size: 1.05rem; color: #FBF3EF; background: var(--oxide);
+    text-decoration: none; padding: 0.75rem 1.5rem; border-radius: 1px;
+  }
+  .action a:hover { filter: brightness(1.08); }
+  .action .ph { font-family: var(--f-mono); font-size: 0.72rem; color: var(--oxide); margin: 0.6rem 0 0; }
+
+  footer { margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 1rem; font-family: var(--f-mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.03em; display: grid; gap: 0.4rem; }
+  footer p { max-width: 74ch; margin: 0; }
+
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--oxide); outline-offset: 2px; }
+
+  @media print {
+    .notice { display: none; }
+    body { background: #FFFFFF; color: #000000; font-size: 10.5pt; }
+    .sheet { max-width: none; padding: 0; }
+    section { page-break-inside: avoid; }
+    .action a { border: 1px solid #000000; color: #000000; background: none; }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="notice">MOCK — NOT LIVE · placeholder booking link · draft, not owner-approved</div>
+
+<div class="sheet">
+  <header class="filed">
+    <p class="org">Your Algorithm LLC &nbsp;·&nbsp; Territory desk</p>
+    <h1>Territory dossier:<br>what one county buys</h1>
+    <div class="meta">
+      <div><span class="k">Document</span><span class="v">YA-TD-01 (draft)</span></div>
+      <div><span class="k">Prepared for</span><span class="v">Tree-service owner</span></div>
+      <div><span class="k">Subject</span><span class="v">County exclusivity</span></div>
+      <div><span class="k">Terms</span><span class="v">$1,500 / week</span></div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <p>Contents</p>
+    <ol>
+      <li><a href="#s1">What is being sold</a></li>
+      <li><a href="#s2">The territory</a></li>
+      <li><a href="#s3">Volume</a></li>
+      <li><a href="#s4">The standard</a></li>
+      <li><a href="#s5">Terms</a></li>
+      <li><a href="#s6">Who this is wrong for</a></li>
+      <li><a href="#s7">How it starts</a></li>
+    </ol>
+  </nav>
+
+  <section id="s1">
+    <h2><span class="no">01</span> What is being sold</h2>
+    <p class="lead">You are buying a county and a standard. Not a lead list, not a shared pool, not a
+    dashboard we own — a territory that is yours while you are paying for it, and a defined quality
+    bar that every appointment must clear before it lands on your calendar.</p>
+    <p>Four commitments make up the whole offer. Every one of them is something we control, which is
+    why we are willing to write them down.</p>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>Commitment</th><th>What it means</th><th>How you check it</th></tr></thead>
+        <tbody>
+          <tr><td>Volume</td><td class="num">2,500 texts / day into your assigned ZIPs</td><td>The ZIP list is assigned to you by name</td></tr>
+          <tr><td>Standard</td><td>A person reads every appointment before you see it</td><td>Every booking carries a name, an address and a scope</td></tr>
+          <tr><td>Territory</td><td>No other tree company is marketed in your county while you run</td><td>No second company appears in your ZIPs</td></tr>
+          <tr><td>Terms</td><td class="num">$1,500 / week · $500 one-time setup · no contract</td><td>You can stop on any Monday</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2><span class="no">02</span> The territory</h2>
+    <p>One tree company markets a county. While you are running, not one other tree company gets
+    marketed to those homeowners. Not one. Every county around yours belongs to somebody else on
+    exactly the same terms, which is the only reason we can hold the line on yours.</p>
+    <figure>
+      <svg viewBox="0 0 480 190" role="img" aria-label="A field of counties with one marked as the buyer's.">
+        <g>
+          <rect class="cell" x="4" y="4" width="152" height="88"/>
+          <rect class="cell" x="160" y="4" width="156" height="88"/>
+          <rect class="cell" x="320" y="4" width="156" height="88"/>
+          <rect class="cell" x="4" y="96" width="152" height="88"/>
+          <rect class="cell-mine" x="160" y="96" width="156" height="88"/>
+          <rect class="cell" x="320" y="96" width="156" height="88"/>
+        </g>
+        <text class="cap cap-on" x="172" y="130">YOUR COUNTY</text>
+        <text class="cap cap-on" x="172" y="146">ONE CONTRACTOR</text>
+        <text class="cap" x="16" y="52">ANOTHER CONTRACTOR</text>
+        <text class="cap" x="332" y="52">ANOTHER CONTRACTOR</text>
+        <text class="cap" x="16" y="144">ANOTHER CONTRACTOR</text>
+        <text class="cap" x="332" y="144">ANOTHER CONTRACTOR</text>
+      </svg>
+      <figcaption>Illustrative. Actual availability is confirmed on the call, not published.</figcaption>
+    </figure>
+    <div class="spec">
+      <p class="h">Stated plainly</p>
+      <p>Exclusivity runs for as long as you are marketing in the county. We make no promise about
+      what happens after you stop — if you want the territory, hold it.</p>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2><span class="no">03</span> Volume</h2>
+    <p>Twenty-five hundred text messages a day go into the ZIP codes assigned to you, every day the
+    territory is running. It is an input we meter, so it is the input we commit to. Nobody — us
+    included — can commit to how many homeowners decide this week that the tree finally has to come
+    down.</p>
+    <h3>What you are told, every week</h3>
+    <p>Exactly what went into your county: the ZIPs, the days, the volume. What comes out of it
+    lands on your own Google Calendar, in your possession, where you can count it yourself without
+    asking us. The proof sits on your side of the table, not in a dashboard we own.</p>
+  </section>
+
+  <section id="s4">
+    <h2><span class="no">04</span> The standard</h2>
+    <p>A homeowner replies. A trained setter answers — a person — qualifies the job against a five
+    hundred dollar minimum, verifies the address by hand, and books it onto your own Google Calendar
+    with the name, the address, and what they want done.</p>
+    <h3>What never reaches your calendar</h3>
+    <ul class="plain">
+      <li>A job under five hundred dollars.</li>
+      <li>An address outside your assigned ZIPs.</li>
+      <li>A homeowner who cannot say what they want done.</li>
+      <li>A &ldquo;maybe.&rdquo;</li>
+      <li>A form fill.</li>
+      <li>A lead four other companies also bought.</li>
+    </ul>
+    <blockquote>Nothing reaches your calendar that a person hasn't read.</blockquote>
+  </section>
+
+  <section id="s5">
+    <h2><span class="no">05</span> Terms</h2>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>Item</th><th>Amount</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>Weekly rate, per tier</td><td class="num">$1,500</td><td>Billed Monday</td></tr>
+          <tr><td>Setup, one time</td><td class="num">$500</td><td>Non-refundable</td></tr>
+          <tr><td>Contract term</td><td class="num">None</td><td>Week to week; stop on any Monday</td></tr>
+          <tr><td>Qualification floor</td><td class="num">$500</td><td>Potential job value, company-wide standard</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>You pay for the week. We earn it again every Monday, or you stop. That is the whole risk
+    structure, and it sits on our side of the table.</p>
+  </section>
+
+  <section id="s6">
+    <h2><span class="no">06</span> Who this is wrong for</h2>
+    <p>Two situations where we will tell you not to buy, on the call, out loud:</p>
+    <ul class="plain">
+      <li><strong>One truck.</strong> The volume this puts in front of you will outrun a single crew,
+      and you will spend the week apologising instead of bidding.</li>
+      <li><strong>No room in the week to estimate.</strong> If one person bids everything and the
+      week is already full, appointments are a cost, not an opportunity.</li>
+    </ul>
+    <p>We would rather lose the sale than sell you a territory you cannot work.</p>
+  </section>
+
+  <section id="s7">
+    <h2><span class="no">07</span> How it starts</h2>
+    <p>A fifteen minute call. We check your county against the live territory map, walk the ZIP list,
+    and tell you plainly whether it is open. If it is, we agree a start date and the first week runs
+    that Monday.</p>
+    <div class="action">
+      <a href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Book the 15 minutes</a>
+      <p class="ph">Placeholder link — swap for the real booking URL</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Your Algorithm LLC sells a qualified opportunity to present a bid to a willing homeowner. It
+    does not sell a completed estimate, a won job, or a guaranteed number of appointments.</p>
+    <p>Mock document for internal review. Figures shown are the company's standard published terms;
+    availability is confirmed on the call. Not owner-approved for distribution.</p>
+  </footer>
+</div>
+
+</body>
+</html>

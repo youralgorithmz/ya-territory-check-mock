@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Mock, shared by link only. Keep it out of search results. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>One County Open</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Public+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+
+<style>
+  /* Version A — one question, nothing else. The whole page is a single ask. */
+  :root {
+    --paper:   #EDEEE8;
+    --ink:     #161A15;
+    --muted:   #616B5C;
+    --hair:    #CDD2C6;
+    --oxide:   #A8321E;
+    --oxide-s: #A8321E14;
+    --field:   #FFFFFF;
+
+    --f-display: "Archivo Narrow", "Arial Narrow", Helvetica, sans-serif;
+    --f-body:    "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --f-mono:    "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #101310; --ink: #E9EBE3; --muted: #97A08F; --hair: #333A2E;
+      --oxide: #E0664A; --oxide-s: #E0664A1F; --field: #191D17;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #101310; --ink: #E9EBE3; --muted: #97A08F; --hair: #333A2E;
+    --oxide: #E0664A; --oxide-s: #E0664A1F; --field: #191D17;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-body);
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .notice {
+    background: var(--oxide); color: #FFF4F0; font-family: var(--f-mono);
+    font-size: 0.72rem; letter-spacing: 0.06em; padding: 0.5rem 1rem; text-align: center;
+  }
+
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 12vh, 7rem) clamp(1.2rem, 6vw, 2rem) 2rem;
+  }
+
+  .mark {
+    font-family: var(--f-display); font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.2em; font-size: 0.8rem; color: var(--muted); margin: 0 0 clamp(2rem, 8vh, 4rem);
+  }
+  .mark em { font-style: normal; color: var(--oxide); }
+
+  h1 {
+    font-family: var(--f-display); font-weight: 700; text-transform: uppercase;
+    font-size: clamp(2.9rem, 13vw, 6.5rem); line-height: 0.88; letter-spacing: -0.015em;
+    margin: 0 0 clamp(1.5rem, 5vh, 2.5rem); text-wrap: balance;
+  }
+  h1 span { display: block; color: var(--oxide); }
+
+  .sub { font-size: clamp(1.05rem, 2.6vw, 1.3rem); color: var(--muted); max-width: 34ch; margin: 0 0 clamp(2rem, 6vh, 3rem); }
+  .sub b { color: var(--ink); font-weight: 500; }
+
+  /* the single question */
+  .ask { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: stretch; }
+  .ask label { flex: 1 1 14rem; }
+  .ask .lt { display: block; font-family: var(--f-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 0.4rem; }
+  input[type="text"], input[type="tel"] {
+    width: 100%; font-family: var(--f-display); font-weight: 600; font-size: clamp(1.3rem, 4vw, 1.9rem);
+    text-transform: uppercase; letter-spacing: 0.02em;
+    color: var(--ink); background: var(--field); border: 1px solid var(--hair);
+    border-bottom: 3px solid var(--oxide); border-radius: 2px 2px 0 0; padding: 0.55rem 0.7rem;
+  }
+  input::placeholder { color: var(--muted); opacity: 0.55; }
+  input:focus { outline: 2px solid var(--oxide); outline-offset: 2px; }
+  input[aria-invalid="true"] { background: var(--oxide-s); }
+
+  button.go {
+    font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em;
+    font-size: clamp(1rem, 2.6vw, 1.2rem); color: #FFF4F0; background: var(--oxide);
+    border: 0; border-radius: 2px; padding: 0 clamp(1.2rem, 4vw, 2rem); cursor: pointer;
+    min-height: 3.6rem; flex: 0 0 auto; transition: filter 120ms, transform 120ms;
+  }
+  button.go:hover { filter: brightness(1.08); }
+  button.go:active { transform: translateY(1px); }
+
+  .err { font-family: var(--f-mono); font-size: 0.78rem; color: var(--oxide); margin: 0.8rem 0 0; min-height: 1.2em; }
+
+  /* step two appears only after the county is given */
+  .more { display: none; margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--hair); }
+  .more[data-open="true"] { display: block; }
+  .more .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  @media (max-width: 520px) { .more .row { grid-template-columns: 1fr; } }
+  .more input { font-size: 1.1rem; text-transform: none; letter-spacing: 0; font-family: var(--f-body); font-weight: 400; border-bottom-width: 1px; border-bottom-color: var(--hair); }
+  .consent { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; align-items: start; font-size: 0.82rem; color: var(--muted); margin-top: 1rem; }
+  .consent input { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; accent-color: var(--oxide); }
+
+  /* the four promises, reduced to one line each */
+  .facts { list-style: none; margin: clamp(3rem, 10vh, 5rem) 0 0; padding: 0; display: grid; gap: 0.5rem; max-width: 40ch; }
+  .facts li { font-family: var(--f-mono); font-size: 0.82rem; color: var(--muted); letter-spacing: 0.02em; display: flex; gap: 0.7rem; }
+  .facts li b { color: var(--ink); font-weight: 400; }
+  .facts li::before { content: "—"; color: var(--oxide); }
+
+  .done { display: none; }
+  .done[data-shown="true"] { display: block; }
+  form[data-hidden="true"] { display: none; }
+  .done h2 { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1; margin: 0 0 0.8rem; }
+  .done p { color: var(--muted); max-width: 40ch; }
+  a.book {
+    display: inline-block; font-family: var(--f-display); font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.09em; font-size: 1.15rem; color: #FFF4F0; background: var(--oxide);
+    text-decoration: none; padding: 0.8rem 1.6rem; border-radius: 2px; margin-top: 0.6rem;
+  }
+  a.book:hover { filter: brightness(1.08); }
+  .ph { font-family: var(--f-mono); font-size: 0.75rem; color: var(--oxide); margin-top: 0.6rem; }
+
+  footer {
+    border-top: 1px solid var(--hair); padding: 1.1rem clamp(1.2rem, 6vw, 2rem);
+    font-family: var(--f-mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.03em;
+    display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; justify-content: space-between;
+  }
+  footer span { max-width: 60ch; }
+</style>
+</head>
+<body>
+
+
+<div class="notice">MOCK — NOT LIVE · placeholder booking link · do not send to a contractor</div>
+
+<main>
+  <p class="mark">Your <em>Algorithm</em></p>
+
+  <form id="f" novalidate>
+    <h1>Is your county<span>still open?</span></h1>
+    <p class="sub">One tree company markets a county. <b>Tell us yours</b> and we'll text you back today, either way.</p>
+
+    <div class="ask">
+      <label>
+        <span class="lt">County and state</span>
+        <input type="text" name="county" id="county" placeholder="Columbia FL" autocomplete="off" required>
+      </label>
+      <button class="go" type="submit" id="submitBtn">Check it</button>
+    </div>
+    <p class="err" id="err"></p>
+
+    <div class="more" id="more">
+      <div class="row">
+        <label><span class="lt">Your name</span><input type="text" name="name" autocomplete="name" required></label>
+        <label><span class="lt">Mobile</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="(555) 019-4477" required></label>
+      </div>
+      <label class="consent">
+        <input type="checkbox" name="consent" required>
+        <span>You can text and call me about this territory request. Reply STOP to opt out.</span>
+      </label>
+    </div>
+
+    <ul class="facts">
+      <li><b>2,500 texts a day</b> into your ZIP codes</li>
+      <li><b>A person</b> reads every appointment before you do</li>
+      <li><b>$500 minimum</b> job, verified by hand</li>
+      <li><b>$1,500 a week.</b> No contract</li>
+    </ul>
+  </form>
+
+  <div class="done" id="done" role="status">
+    <h2 id="doneHead">Got it</h2>
+    <p id="doneBody"></p>
+    <a class="book" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Pick your 15 minutes</a>
+    <p class="ph">Placeholder link — swap for the real booking URL</p>
+  </div>
+</main>
+
+<footer>
+  <span>Your Algorithm LLC sells a qualified opportunity to bid, not a completed job or a guaranteed number of appointments.</span>
+  <span>Mock page. Nothing entered is transmitted or stored.</span>
+</footer>
+
+<script>
+(function () {
+  var f = document.getElementById('f');
+  var county = document.getElementById('county');
+  var more = document.getElementById('more');
+  var err = document.getElementById('err');
+  var btn = document.getElementById('submitBtn');
+
+  // Step two only appears once the one question is answered — the page stays one ask.
+  county.addEventListener('input', function () {
+    var open = county.value.trim().length > 2;
+    more.dataset.open = String(open);
+    btn.textContent = open ? 'Send it' : 'Check it';
+    county.setAttribute('aria-invalid', 'false');
+    err.textContent = '';
+  });
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var where = county.value.trim();
+    if (where.length < 3) {
+      county.setAttribute('aria-invalid', 'true');
+      err.textContent = 'Which county? A name and state is enough.';
+      county.focus();
+      return;
+    }
+    var missing = [], first = null;
+    ['name', 'phone', 'consent'].forEach(function (n) {
+      var el = f.elements[n];
+      var empty = el.type === 'checkbox' ? !el.checked : !el.value.trim();
+      el.setAttribute('aria-invalid', empty ? 'true' : 'false');
+      if (empty) { missing.push(n); if (!first) first = el; }
+    });
+    if (missing.length) {
+      err.textContent = missing.indexOf('consent') > -1 && missing.length === 1
+        ? 'Tick the box so we can text you back.'
+        : 'Name and mobile, then we can text you back.';
+      if (first) first.focus();
+      return;
+    }
+    err.textContent = '';
+    document.getElementById('doneHead').textContent = where.toUpperCase();
+    document.getElementById('doneBody').textContent =
+      'We check it against the live territory map and text you today, whether it is open or already taken. ' +
+      'If it is open, book fifteen minutes now and we will walk the ZIPs with you.';
+    f.setAttribute('data-hidden', 'true');
+    document.getElementById('done').setAttribute('data-shown', 'true');
+  });
+})();
+</script>
+
+</body>
+</html>

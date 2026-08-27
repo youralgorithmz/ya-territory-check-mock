@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Mock, shared by link only. Keep it out of search results. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Field Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Public+Sans:wght@500;700&display=swap">
+
+<style>
+  /*
+    Version C — field edition. A phone in one hand, sun on the screen, engine running.
+    Deliberately single-theme: maximum contrast, no theme swap, every colour painted.
+    Every target is at least 3.25rem tall. Nothing here needs two hands or a second read.
+  */
+  :root {
+    --black:  #0B0C0A;
+    --panel:  #171A15;
+    --panel-2:#212619;
+    --edge:   #3A4230;
+    --white:  #F7F8F2;
+    --dim:    #A9B29C;
+    --hi:     #FFD84D;   /* hi-vis: the only bright thing on the page */
+    --hi-ink: #1A1600;
+    --red:    #FF6B4A;
+    --green:  #7BE0A0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--black);
+    color: var(--white);
+    font-family: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 1.06rem;
+    font-weight: 500;
+    line-height: 1.4;
+    -webkit-text-size-adjust: 100%;
+    padding-bottom: 5.5rem;   /* clears the fixed call bar */
+  }
+
+  .notice {
+    background: var(--red); color: #260B03; font-weight: 700;
+    font-size: 0.8rem; letter-spacing: 0.04em; padding: 0.6rem 1rem; text-align: center;
+  }
+
+  .wrap { max-width: 34rem; margin: 0 auto; padding: 1.2rem 1rem 2rem; }
+
+  .mark { font-family: "Archivo Narrow", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.85rem; color: var(--dim); margin: 0 0 1.4rem; }
+  .mark em { font-style: normal; color: var(--hi); }
+
+  h1 {
+    font-family: "Archivo Narrow", sans-serif; font-weight: 700; text-transform: uppercase;
+    font-size: clamp(2.6rem, 12vw, 3.6rem); line-height: 0.9; letter-spacing: -0.01em;
+    margin: 0 0 1rem;
+  }
+  h1 span { color: var(--hi); display: block; }
+
+  .sub { font-size: 1.15rem; color: var(--dim); margin: 0 0 2rem; }
+  .sub b { color: var(--white); }
+
+  h2 {
+    font-family: "Archivo Narrow", sans-serif; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; font-size: 0.9rem; color: var(--hi);
+    margin: 2.4rem 0 0.8rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--edge);
+  }
+
+  /* big tap targets everywhere */
+  .stack { display: grid; gap: 0.5rem; }
+  .opt {
+    min-height: 3.6rem; width: 100%;
+    display: flex; align-items: center; gap: 0.8rem;
+    background: var(--panel); border: 2px solid var(--edge); border-radius: 4px;
+    color: var(--white); font-family: inherit; font-size: 1.15rem; font-weight: 700;
+    text-align: left; padding: 0.7rem 1rem; cursor: pointer;
+    transition: background 120ms, border-color 120ms, color 120ms;
+  }
+  .opt small { display: block; font-weight: 500; font-size: 0.85rem; color: var(--dim); }
+  .opt:active { background: var(--panel-2); }
+  .opt[aria-pressed="true"] { background: var(--hi); border-color: var(--hi); color: var(--hi-ink); }
+  .opt[aria-pressed="true"] small { color: #4A3F00; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+
+  /* verdict */
+  .verdict { margin-top: 0.8rem; border-left: 5px solid var(--edge); background: var(--panel); padding: 0.9rem 1rem; font-size: 1.05rem; }
+  .verdict[data-tone="stop"] { border-left-color: var(--red); }
+  .verdict[data-tone="warn"] { border-left-color: var(--hi); }
+  .verdict[data-tone="good"] { border-left-color: var(--green); }
+  .verdict b { display: block; font-family: "Archivo Narrow", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; margin-bottom: 0.3rem; color: var(--dim); }
+  .verdict[data-tone="stop"] b { color: var(--red); }
+  .verdict[data-tone="warn"] b { color: var(--hi); }
+  .verdict[data-tone="good"] b { color: var(--green); }
+
+  /* inputs */
+  label.f { display: block; margin-bottom: 0.7rem; }
+  label.f span { display: block; font-family: "Archivo Narrow", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; font-size: 0.82rem; color: var(--dim); margin-bottom: 0.3rem; }
+  input[type="text"], input[type="tel"] {
+    width: 100%; min-height: 3.4rem;
+    background: var(--panel); border: 2px solid var(--edge); border-radius: 4px;
+    color: var(--white); font-family: inherit; font-size: 1.25rem; font-weight: 700;
+    padding: 0.6rem 0.9rem;
+  }
+  input::placeholder { color: #6E7663; font-weight: 500; }
+  input:focus { outline: 3px solid var(--hi); outline-offset: 2px; }
+  input[aria-invalid="true"] { border-color: var(--red); }
+
+  .consent { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; align-items: start; font-size: 0.95rem; color: var(--dim); margin: 0.4rem 0 0; }
+  .consent input { width: 1.6rem; height: 1.6rem; margin-top: 0.1rem; accent-color: var(--hi); }
+
+  .err { color: var(--red); font-weight: 700; min-height: 1.4em; margin: 0.7rem 0 0; }
+
+  /* facts, big and few */
+  .facts { list-style: none; margin: 2.2rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+  .facts li { background: var(--panel); border-left: 5px solid var(--hi); padding: 0.8rem 1rem; }
+  .facts b { font-family: "Archivo Narrow", sans-serif; font-size: 1.5rem; letter-spacing: 0.01em; display: block; line-height: 1; }
+  .facts span { color: var(--dim); font-size: 0.95rem; }
+
+  /* fixed call bar — thumb reach, always there */
+  .callbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    background: var(--panel); border-top: 2px solid var(--edge);
+    padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+    display: flex; gap: 0.6rem;
+  }
+  .callbar a, .callbar button {
+    flex: 1; min-height: 3.4rem; display: flex; align-items: center; justify-content: center;
+    font-family: "Archivo Narrow", sans-serif; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em; font-size: 1.1rem; border-radius: 4px; text-decoration: none;
+    cursor: pointer; border: 2px solid var(--hi);
+  }
+  .callbar .primary { background: var(--hi); color: var(--hi-ink); border: 0; }
+  .callbar .ghost { background: transparent; color: var(--hi); font-family: "Archivo Narrow", sans-serif; }
+
+  .done { display: none; }
+  .done[data-shown="true"] { display: block; }
+  form[data-hidden="true"] { display: none; }
+  .done .big { font-family: "Archivo Narrow", sans-serif; font-weight: 700; text-transform: uppercase; font-size: 2.2rem; line-height: 1; color: var(--hi); margin: 1rem 0 0.6rem; }
+  .done p { color: var(--dim); font-size: 1.1rem; }
+  a.book { display: flex; align-items: center; justify-content: center; min-height: 3.6rem; background: var(--hi); color: var(--hi-ink); font-family: "Archivo Narrow", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 1.2rem; text-decoration: none; border-radius: 4px; margin-top: 1rem; }
+  .ph { color: var(--red); font-size: 0.85rem; margin-top: 0.6rem; }
+
+  footer { border-top: 2px solid var(--edge); margin-top: 2.5rem; padding-top: 1rem; color: #7C8470; font-size: 0.85rem; }
+  footer p { margin: 0 0 0.4rem; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+
+
+<div class="notice">MOCK — NOT LIVE · placeholder booking link</div>
+
+<div class="wrap">
+  <p class="mark">Your <em>Algorithm</em></p>
+
+  <form id="f" novalidate>
+    <h1>One county.<span>One tree co.</span></h1>
+    <p class="sub">Yours if it's open. <b>Three taps and a number</b> — we text you back today.</p>
+
+    <h2>1 · Your county</h2>
+    <label class="f">
+      <span>County and state</span>
+      <input type="text" name="county" id="county" placeholder="COLUMBIA FL" autocomplete="off" required>
+    </label>
+
+    <h2>2 · Trucks running</h2>
+    <div class="two stack" id="crews" role="group" aria-label="Trucks running">
+      <button class="opt" type="button" data-v="1" aria-pressed="false">1</button>
+      <button class="opt" type="button" data-v="2" aria-pressed="false">2&ndash;3</button>
+      <button class="opt" type="button" data-v="4" aria-pressed="false">4&ndash;6</button>
+      <button class="opt" type="button" data-v="7" aria-pressed="false">7+</button>
+    </div>
+
+    <h2>3 · Estimates you can run a week</h2>
+    <div class="two stack" id="ests" role="group" aria-label="Estimates per week">
+      <button class="opt" type="button" data-v="5" aria-pressed="false">Under 10</button>
+      <button class="opt" type="button" data-v="15" aria-pressed="false">10&ndash;20</button>
+      <button class="opt" type="button" data-v="25" aria-pressed="false">20&ndash;30</button>
+      <button class="opt" type="button" data-v="35" aria-pressed="false">30+</button>
+    </div>
+    <div class="verdict" id="verdict"><b>Straight answer</b><span id="vtext">Tap both and we'll tell you right here whether this is worth your money.</span></div>
+
+    <h2>4 · Where to text you</h2>
+    <label class="f">
+      <span>Name</span>
+      <input type="text" name="name" autocomplete="name" required>
+    </label>
+    <label class="f">
+      <span>Mobile</span>
+      <input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="(555) 019-4477" required>
+    </label>
+    <label class="consent">
+      <input type="checkbox" name="consent" required>
+      <span>You can text and call me about this. Reply STOP to opt out.</span>
+    </label>
+    <p class="err" id="err"></p>
+
+    <ul class="facts">
+      <li><b>2,500 / day</b><span>Texts into your ZIP codes</span></li>
+      <li><b>$500 min</b><span>Verified by hand, by a person</span></li>
+      <li><b>$1,500 / wk</b><span>No contract. Stop any Monday</span></li>
+    </ul>
+  </form>
+
+  <div class="done" id="done" role="status">
+    <p class="big" id="doneHead">Sent</p>
+    <p id="doneBody"></p>
+    <a class="book" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Pick your 15 minutes</a>
+    <p class="ph">Placeholder link — swap for the real booking URL</p>
+  </div>
+
+  <footer>
+    <p>Your Algorithm LLC sells a qualified opportunity to bid. Not a job, not revenue, not a
+    guaranteed number of appointments.</p>
+    <p>Mock page. Nothing entered is transmitted or stored.</p>
+  </footer>
+</div>
+
+<div class="callbar">
+  <a class="primary" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Book 15 min</a>
+  <button class="ghost" type="button" id="send">Text me instead</button>
+</div>
+
+<script>
+(function () {
+  var picked = { crews: 0, ests: 0 };
+
+  function wire(groupId, key) {
+    var g = document.getElementById(groupId);
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('.opt');
+      if (!b) return;
+      Array.prototype.forEach.call(g.querySelectorAll('.opt'), function (o) {
+        o.setAttribute('aria-pressed', String(o === b));
+      });
+      picked[key] = parseInt(b.dataset.v, 10);
+      verdict();
+    });
+  }
+  wire('crews', 'crews');
+  wire('ests', 'ests');
+
+  function verdict() {
+    var box = document.getElementById('verdict');
+    var t = document.getElementById('vtext');
+    if (!picked.crews || !picked.ests) return;
+    if (picked.crews === 1 || picked.ests <= 5) {
+      box.dataset.tone = 'stop';
+      t.textContent = 'This would probably waste your money. One truck, or no room in the week to bid, cannot work this volume. We would tell you the same on the phone.';
+    } else if (picked.ests <= 15) {
+      box.dataset.tone = 'warn';
+      t.textContent = 'It can work, but your week is the limit, not the territory. Worth talking about who bids the work.';
+    } else {
+      box.dataset.tone = 'good';
+      t.textContent = 'This is the shape that works. The call is about which ZIPs and when you want it live.';
+    }
+  }
+
+  var f = document.getElementById('f');
+  function submit() {
+    var err = document.getElementById('err');
+    var missing = [], first = null;
+    ['county', 'name', 'phone', 'consent'].forEach(function (n) {
+      var el = f.elements[n];
+      var empty = el.type === 'checkbox' ? !el.checked : !el.value.trim();
+      el.setAttribute('aria-invalid', empty ? 'true' : 'false');
+      if (empty) { missing.push(n); if (!first) first = el; }
+    });
+    if (missing.length) {
+      err.textContent = missing.length === 1 && missing[0] === 'consent'
+        ? 'Tick the box so we can text you.'
+        : 'County, name and mobile — then we can text you back.';
+      if (first) { first.focus(); first.scrollIntoView({ block: 'center' }); }
+      return;
+    }
+    err.textContent = '';
+    var where = f.elements.county.value.trim().toUpperCase();
+    document.getElementById('doneHead').textContent = where;
+    document.getElementById('doneBody').textContent =
+      'We check it against the live territory map and text you today, whether it is open or already taken.';
+    f.setAttribute('data-hidden', 'true');
+    document.getElementById('done').setAttribute('data-shown', 'true');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  f.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+  document.getElementById('send').addEventListener('click', submit);
+})();
+</script>
+
+</body>
+</html>
