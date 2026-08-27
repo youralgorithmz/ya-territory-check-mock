@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Mock, shared by link only. Keep it out of search results. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Territory Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  :root {
+    --paper:      #E9EBE4;
+    --surface:    #F7F8F4;
+    --sunken:     #E1E4DA;
+    --ink:        #1B211C;
+    --muted:      #5F6A5E;
+    --hair:       #C3C9BC;
+    --boundary:   #A8321E;
+    --boundary-s: #A8321E1A;
+    --ochre:      #8A7524;
+    --ochre-s:    #D9C36B2E;
+    --good:       #2F6B45;
+    --good-s:     #2F6B451A;
+    --warn:       #8A5A12;
+    --warn-s:     #C8891F26;
+    --grid:       #1B211C0D;
+    --lift:       0 1px 0 #FFFFFFB3 inset, 0 14px 30px -20px #1B211C66;
+
+    --f-display: "Archivo Narrow", "Arial Narrow", Helvetica, sans-serif;
+    --f-body:    "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --f-mono:    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    --s--1: clamp(0.76rem, 0.74rem + 0.1vw, 0.82rem);
+    --s-0:  clamp(0.97rem, 0.95rem + 0.15vw, 1.05rem);
+    --s-1:  clamp(1.14rem, 1.07rem + 0.35vw, 1.34rem);
+    --s-2:  clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+    --s-3:  clamp(2.1rem, 1.6rem + 2.3vw, 3.5rem);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #131711; --surface: #1C211A; --sunken: #23281F; --ink: #E6E8E0; --muted: #9BA595;
+      --hair: #39412F; --boundary: #E0664A; --boundary-s: #E0664A26; --ochre: #C8AE5C;
+      --ochre-s: #C8AE5C24; --good: #6DBE8A; --good-s: #6DBE8A1F; --warn: #DCA53F;
+      --warn-s: #DCA53F1F; --grid: #E6E8E00A; --lift: 0 1px 0 #FFFFFF0D inset, 0 16px 34px -20px #000000A6;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #131711; --surface: #1C211A; --sunken: #23281F; --ink: #E6E8E0; --muted: #9BA595;
+    --hair: #39412F; --boundary: #E0664A; --boundary-s: #E0664A26; --ochre: #C8AE5C;
+    --ochre-s: #C8AE5C24; --good: #6DBE8A; --good-s: #6DBE8A1F; --warn: #DCA53F;
+    --warn-s: #DCA53F1F; --grid: #E6E8E00A; --lift: 0 1px 0 #FFFFFF0D inset, 0 16px 34px -20px #000000A6;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg,  var(--grid) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 34px);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: var(--s-0);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .notice {
+    background: var(--boundary); color: #FFF4F0; font-family: var(--f-mono);
+    font-size: var(--s--1); letter-spacing: 0.06em; padding: 0.55rem 1.25rem;
+    display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; justify-content: center; text-align: center;
+  }
+  .notice b { font-weight: 500; }
+  .notice span { opacity: 0.85; }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: clamp(1.4rem, 4vw, 3rem) clamp(1.1rem, 4vw, 2.5rem) 6rem; }
+
+  .masthead { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.7rem; border-bottom: 1px solid var(--hair); padding-bottom: 0.9rem; }
+  .wordmark { font-family: var(--f-display); font-weight: 700; font-size: var(--s-1); letter-spacing: 0.14em; text-transform: uppercase; margin: 0; }
+  .wordmark em { font-style: normal; color: var(--boundary); }
+  .coords { font-family: var(--f-mono); font-size: var(--s--1); color: var(--muted); letter-spacing: 0.04em; }
+
+  .hero { padding: clamp(1.8rem, 5vw, 3.4rem) 0 clamp(1.2rem, 3vw, 2rem); }
+  .eyebrow { font-family: var(--f-mono); font-size: var(--s--1); text-transform: uppercase; letter-spacing: 0.16em; color: var(--boundary); margin: 0 0 0.9rem; }
+  h1 { font-family: var(--f-display); font-weight: 700; font-size: var(--s-3); line-height: 0.97; letter-spacing: -0.01em; text-transform: uppercase; text-wrap: balance; margin: 0 0 1rem; max-width: 24ch; }
+  .standfirst { font-size: var(--s-1); line-height: 1.45; max-width: 56ch; margin: 0; }
+
+  h2.sec { font-family: var(--f-mono); font-size: var(--s--1); text-transform: uppercase; letter-spacing: 0.16em; color: var(--boundary); margin: 2.6rem 0 1rem; font-weight: 500; display: flex; align-items: baseline; gap: 0.7rem; }
+  h2.sec::after { content: ""; flex: 1; border-top: 1px solid var(--hair); }
+
+  /* ---------- step 1: the county picker ---------- */
+  .pick { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 2.5rem); align-items: start; }
+  @media (max-width: 880px) { .pick { grid-template-columns: minmax(0, 1fr); } }
+
+  .countygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); gap: 3px; }
+  .countygrid button {
+    font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--muted); background: var(--surface); border: 1px solid var(--hair);
+    padding: 0.7rem 0.4rem; cursor: pointer; text-align: left; line-height: 1.3;
+    transition: color 160ms, background 160ms, border-color 160ms, opacity 260ms, transform 160ms;
+  }
+  .countygrid button small { display: block; font-size: 0.58rem; opacity: 0.7; letter-spacing: 0.08em; }
+  .countygrid button:hover { color: var(--ink); border-color: var(--muted); }
+  .countygrid[data-chosen="true"] button { opacity: 0.35; }
+  .countygrid button[aria-pressed="true"] {
+    opacity: 1; color: var(--ink); background: var(--ochre-s);
+    border-color: var(--boundary); border-width: 2px; transform: translateY(-1px);
+  }
+
+  .readout { border: 1px solid var(--hair); background: var(--surface); box-shadow: var(--lift); padding: clamp(1.1rem, 2.6vw, 1.6rem); }
+  .readout .rlabel { font-family: var(--f-mono); font-size: var(--s--1); text-transform: uppercase; letter-spacing: 0.13em; color: var(--muted); margin: 0 0 0.5rem; }
+  .readout .rcounty { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: var(--s-2); line-height: 1.05; margin: 0 0 0.6rem; letter-spacing: 0.02em; }
+  .readout p { margin: 0 0 0.9rem; color: var(--muted); }
+  .readout p:last-child { margin-bottom: 0; }
+  .readout .strong { color: var(--ink); }
+
+  .minimap { margin: 0 0 1rem; }
+  .minimap svg { width: 100%; height: auto; display: block; }
+  .mm-cell { fill: var(--sunken); stroke: var(--hair); stroke-width: 1; transition: fill 320ms ease, stroke 320ms ease; }
+  .mm-cell.dim { fill: var(--sunken); opacity: 0.45; }
+  .mm-cell.mine { fill: var(--ochre-s); stroke: var(--boundary); stroke-width: 2.5; }
+  .mm-txt { font-family: var(--f-mono); font-size: 7px; letter-spacing: 0.8px; fill: var(--muted); }
+  .mm-txt.on { fill: var(--boundary); }
+
+  /* ---------- step 2: zips ---------- */
+  .zipbox { border: 1px solid var(--hair); background: var(--surface); padding: clamp(1rem, 2.4vw, 1.5rem); box-shadow: var(--lift); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.7rem; min-height: 1.9rem; }
+  .chip { font-family: var(--f-mono); font-size: var(--s--1); background: var(--boundary-s); border: 1px solid var(--boundary); color: var(--ink); padding: 0.2rem 0.3rem 0.2rem 0.45rem; display: inline-flex; align-items: center; gap: 0.4rem; }
+  .chip button { background: none; border: 0; color: var(--boundary); cursor: pointer; font-size: 0.95rem; line-height: 1; padding: 0 0.15rem; }
+  .chips-empty { font-family: var(--f-mono); font-size: var(--s--1); color: var(--muted); }
+  .zipsum { font-family: var(--f-mono); font-size: var(--s--1); color: var(--muted); letter-spacing: 0.03em; margin: 0.6rem 0 0; }
+  .zipsum b { color: var(--ink); font-weight: 500; }
+
+  /* ---------- step 3: capacity ---------- */
+  .cap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+  @media (max-width: 620px) { .cap { grid-template-columns: minmax(0, 1fr); } }
+  .verdict { margin-top: 1rem; border: 1px solid var(--hair); border-left: 3px solid var(--muted); background: var(--sunken); padding: 0.9rem 1.1rem; }
+  .verdict[data-tone="good"] { border-left-color: var(--good); background: var(--good-s); }
+  .verdict[data-tone="warn"] { border-left-color: var(--warn); background: var(--warn-s); }
+  .verdict[data-tone="stop"] { border-left-color: var(--boundary); background: var(--boundary-s); }
+  .verdict .vlabel { font-family: var(--f-mono); font-size: var(--s--1); text-transform: uppercase; letter-spacing: 0.13em; margin: 0 0 0.3rem; color: var(--muted); }
+  .verdict[data-tone="good"] .vlabel { color: var(--good); }
+  .verdict[data-tone="warn"] .vlabel { color: var(--warn); }
+  .verdict[data-tone="stop"] .vlabel { color: var(--boundary); }
+  .verdict p { margin: 0; }
+
+  /* ---------- the standard ---------- */
+  .refusals { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .refusals li { border: 1px solid var(--hair); background: var(--surface); }
+  .refusals button {
+    width: 100%; text-align: left; background: none; border: 0; cursor: pointer;
+    font-family: var(--f-body); font-size: var(--s-0); color: var(--ink);
+    padding: 0.7rem 0.9rem; display: flex; gap: 0.7rem; align-items: baseline;
+  }
+  .refusals button::before { content: "\00d7"; color: var(--boundary); font-family: var(--f-mono); font-size: 1rem; line-height: 1; }
+  .refusals .why { padding: 0 0.9rem 0.8rem 2.3rem; margin: 0; color: var(--muted); font-size: var(--s--1); display: none; }
+  .refusals li[data-open="true"] .why { display: block; }
+  .refusals li[data-open="true"] { background: var(--ochre-s); }
+
+  /* ---------- terms ---------- */
+  .terms { border: 1px solid var(--hair); background: var(--surface); padding: clamp(1rem, 2.4vw, 1.5rem); box-shadow: var(--lift); }
+  .weeks { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  input[type="range"] { flex: 1; min-width: 12rem; accent-color: var(--boundary); }
+  .money { font-family: var(--f-display); font-weight: 700; font-size: var(--s-2); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; margin: 0.8rem 0 0.2rem; }
+  .money-note { font-family: var(--f-mono); font-size: var(--s--1); color: var(--muted); margin: 0; letter-spacing: 0.03em; }
+
+  /* ---------- form ---------- */
+  .formcard { border: 1px solid var(--hair); background: var(--surface); box-shadow: var(--lift); padding: clamp(1.2rem, 3vw, 2rem); }
+  .meter { height: 3px; background: var(--sunken); margin: 0 0 1.4rem; }
+  .meter div { height: 100%; width: 0; background: var(--boundary); transition: width 220ms ease; }
+  fieldset { border: 0; border-top: 1px solid var(--hair); margin: 0 0 1.4rem; padding: 1.2rem 0 0; }
+  fieldset:first-of-type { border-top: 0; padding-top: 0; }
+  legend { font-family: var(--f-mono); font-size: var(--s--1); text-transform: uppercase; letter-spacing: 0.14em; color: var(--boundary); padding: 0 0.6rem 0 0; }
+  .fg { display: grid; gap: 0.9rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
+  label { display: block; }
+  .lt { display: block; font-weight: 500; font-size: var(--s--1); letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 0.35rem; }
+  .req { color: var(--boundary); }
+  input[type="text"], input[type="tel"], input[type="email"], select {
+    width: 100%; font-family: var(--f-body); font-size: var(--s-0); color: var(--ink);
+    background: var(--paper); border: 1px solid var(--hair); border-radius: 2px; padding: 0.6rem 0.7rem;
+    transition: border-color 120ms, box-shadow 120ms;
+  }
+  input[name="county"], input[name="state"] { font-family: var(--f-mono); }
+  select { appearance: none; }
+  input:focus, select:focus { border-color: var(--boundary); box-shadow: 0 0 0 3px var(--boundary-s); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--boundary); background: var(--boundary-s); }
+  .consent { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.7rem; align-items: start; font-size: var(--s--1); color: var(--muted); }
+  .consent input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; accent-color: var(--boundary); }
+  .err { color: var(--boundary); font-family: var(--f-mono); font-size: var(--s--1); margin: 0 0 0.9rem; }
+
+  button.go {
+    width: 100%; font-family: var(--f-display); font-weight: 700; font-size: var(--s-1);
+    text-transform: uppercase; letter-spacing: 0.08em; color: #FFF4F0; background: var(--boundary);
+    border: 0; border-radius: 2px; padding: 0.85rem 1rem; cursor: pointer; transition: filter 120ms, transform 120ms;
+  }
+  button.go:hover { filter: brightness(1.08); }
+  button.go:active { transform: translateY(1px); }
+  .undertext { font-family: var(--f-mono); font-size: var(--s--1); color: var(--muted); text-align: center; margin: 0.8rem 0 0; letter-spacing: 0.03em; }
+
+  .confirm { display: none; }
+  .confirm[data-shown="true"] { display: block; }
+  form[data-hidden="true"] { display: none; }
+  .stamp { font-family: var(--f-mono); font-size: var(--s--1); text-transform: uppercase; letter-spacing: 0.14em; color: var(--good); border: 1px solid var(--good); display: inline-block; padding: 0.28rem 0.6rem; margin-bottom: 1.1rem; }
+  .confirm h3 { font-family: var(--f-display); text-transform: uppercase; font-size: var(--s-2); line-height: 1.05; letter-spacing: 0.03em; margin: 0 0 0.7rem; }
+  .recap { font-family: var(--f-mono); font-size: var(--s--1); border: 1px solid var(--hair); background: var(--paper); padding: 0.85rem 1rem; margin: 0 0 1.3rem; display: grid; gap: 0.3rem; }
+  .recap div { display: flex; justify-content: space-between; gap: 1rem; }
+  .recap div span:first-child { color: var(--muted); }
+  a.book { display: block; text-align: center; font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--s-1); color: #FFF4F0; background: var(--boundary); text-decoration: none; padding: 0.85rem 1rem; border-radius: 2px; }
+  a.book:hover { filter: brightness(1.08); }
+  button.restart { background: none; border: 0; color: var(--muted); font-family: var(--f-mono); font-size: var(--s--1); text-decoration: underline; cursor: pointer; padding: 0.5rem 0; margin-top: 0.4rem; }
+
+  /* sticky bar keeps the one question in view while scrolling */
+  .sticky {
+    position: sticky; bottom: 0; margin-top: 2.5rem;
+    background: var(--surface); border: 1px solid var(--hair); border-bottom: 0;
+    padding: 0.7rem 1rem; display: flex; gap: 0.8rem 1.2rem; align-items: center; flex-wrap: wrap;
+    box-shadow: 0 -10px 24px -22px #1B211C80;
+  }
+  .sticky p { margin: 0; font-family: var(--f-mono); font-size: var(--s--1); color: var(--muted); letter-spacing: 0.03em; }
+  .sticky p b { color: var(--ink); font-weight: 500; }
+  .sticky a { margin-left: auto; font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--boundary); text-decoration: none; border: 1px solid var(--boundary); padding: 0.4rem 0.9rem; border-radius: 2px; }
+  .sticky a:hover { background: var(--boundary-s); }
+
+  footer { border-top: 1px solid var(--hair); margin-top: 3rem; padding-top: 1.1rem; color: var(--muted); font-size: var(--s--1); display: grid; gap: 0.5rem; }
+  footer p { margin: 0; max-width: 74ch; }
+
+  :focus-visible { outline: 2px solid var(--boundary); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+
+
+<div class="notice">
+  <b>MOCK &mdash; NOT LIVE</b>
+  <span>Booking link is a placeholder &middot; Draft, not owner-approved &middot; Do not send to a contractor</span>
+</div>
+
+<div class="wrap">
+  <header class="masthead">
+    <p class="wordmark">Your <em>Algorithm</em></p>
+    <p class="coords">Territory desk &middot; one contractor per county</p>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Territory availability</p>
+    <h1>Is your county still open?</h1>
+    <p class="standfirst">
+      One tree company markets a county. Pick yours, tell us what you can handle, and book
+      fifteen minutes &mdash; we confirm availability on the call.
+    </p>
+  </section>
+
+  <!-- ---------- 1. county ---------- -->
+  <h2 class="sec">1 &nbsp;Pick your county</h2>
+  <div class="pick">
+    <div>
+      <div class="countygrid" id="grid" role="group" aria-label="Counties"></div>
+      <p class="zipsum" style="margin-top:0.8rem">Not listed? Type it into the form below &mdash; we run outside these counties too.</p>
+    </div>
+
+    <div class="readout" id="readout">
+      <figure class="minimap" id="minimap"></figure>
+      <p class="rlabel" id="rlabel">No county selected</p>
+      <p class="rcounty" id="rcounty">Pick one &rarr;</p>
+      <p id="rbody">Choose a county and this shows exactly what exclusivity means for it.</p>
+    </div>
+  </div>
+
+  <!-- ---------- 2. zips ---------- -->
+  <h2 class="sec">2 &nbsp;Add the ZIPs you already work</h2>
+  <div class="zipbox">
+    <div class="chips" id="chips"><span class="chips-empty">No ZIPs added yet</span></div>
+    <label>
+      <span class="lt">Type a ZIP and press enter</span>
+      <input type="text" id="zipInput" inputmode="numeric" placeholder="32055" maxlength="5" autocomplete="off">
+    </label>
+    <p class="zipsum" id="zipsum">Optional. Adding them lets us check overlap before the call.</p>
+  </div>
+
+  <!-- ---------- 3. capacity ---------- -->
+  <h2 class="sec">3 &nbsp;Tell us what you can actually handle</h2>
+  <div class="zipbox">
+    <div class="cap">
+      <label>
+        <span class="lt">Crews running <span class="req" aria-hidden="true">*</span></span>
+        <select id="crews">
+          <option value="">Select&hellip;</option>
+          <option value="1">1 truck</option>
+          <option value="2">2&ndash;3 trucks</option>
+          <option value="4">4&ndash;6 trucks</option>
+          <option value="7">7+ trucks</option>
+        </select>
+      </label>
+      <label>
+        <span class="lt">Estimates you can run weekly <span class="req" aria-hidden="true">*</span></span>
+        <select id="estimates">
+          <option value="">Select&hellip;</option>
+          <option value="5">Under 10</option>
+          <option value="15">10&ndash;20</option>
+          <option value="25">20&ndash;30</option>
+          <option value="35">30+</option>
+        </select>
+      </label>
+    </div>
+    <div class="verdict" id="verdict">
+      <p class="vlabel">Straight answer</p>
+      <p id="verdictText">Answer both and we&rsquo;ll tell you here, before the call, whether this is worth your money.</p>
+    </div>
+  </div>
+
+  <!-- ---------- the standard ---------- -->
+  <h2 class="sec">The standard &mdash; what never reaches your calendar</h2>
+  <ul class="refusals" id="refusals"></ul>
+
+  <!-- ---------- terms ---------- -->
+  <h2 class="sec">The terms</h2>
+  <div class="terms">
+    <div class="weeks">
+      <span class="lt" style="margin:0">Weeks</span>
+      <input type="range" id="weeks" min="1" max="12" value="4" step="1" aria-label="How many weeks">
+      <span class="zipsum" style="margin:0"><b id="weekCount">4</b> weeks</span>
+    </div>
+    <p class="money" id="money">$6,500</p>
+    <p class="money-note" id="moneyNote">$1,500 &times; 4 weeks, plus the $500 one-time setup. No contract &mdash; stop on any Monday.</p>
+  </div>
+
+  <!-- ---------- form ---------- -->
+  <h2 class="sec">4 &nbsp;Book the call</h2>
+  <div class="formcard">
+    <div class="meter"><div id="meterFill"></div></div>
+    <form id="check" novalidate>
+      <p class="err" id="formErr"></p>
+      <fieldset>
+        <legend>Your outfit</legend>
+        <div class="fg">
+          <label><span class="lt">Business name <span class="req" aria-hidden="true">*</span></span>
+            <input type="text" name="business" autocomplete="organization" required></label>
+          <div class="two">
+            <label><span class="lt">Your name <span class="req" aria-hidden="true">*</span></span>
+              <input type="text" name="name" autocomplete="name" required></label>
+            <label><span class="lt">Mobile <span class="req" aria-hidden="true">*</span></span>
+              <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="(555) 019-4477" required></label>
+          </div>
+          <label><span class="lt">Email</span><input type="email" name="email" autocomplete="email"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>The territory</legend>
+        <div class="two">
+          <label><span class="lt">County <span class="req" aria-hidden="true">*</span></span>
+            <input type="text" name="county" id="countyField" placeholder="Columbia" required></label>
+          <label><span class="lt">State <span class="req" aria-hidden="true">*</span></span>
+            <input type="text" name="state" id="stateField" placeholder="FL" maxlength="2" required></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>The call</legend>
+        <div class="fg">
+          <label><span class="lt">Best window to reach you <span class="req" aria-hidden="true">*</span></span>
+            <select name="window" required>
+              <option value="">Select&hellip;</option>
+              <option>Early &mdash; before 8am</option>
+              <option>Mid-morning &mdash; 8am to 11am</option>
+              <option>Midday &mdash; 11am to 2pm</option>
+              <option>Afternoon &mdash; 2pm to 5pm</option>
+              <option>After the crews are in &mdash; after 5pm</option>
+            </select></label>
+          <label class="consent">
+            <input type="checkbox" name="consent" required>
+            <span>You can text and call me about this territory request. Message and data rates may apply; reply STOP to opt out.</span>
+          </label>
+        </div>
+      </fieldset>
+      <button class="go" type="submit">Check my county</button>
+      <p class="undertext">$1,500/week &middot; $500 one-time setup &middot; No contract</p>
+    </form>
+
+    <div class="confirm" id="confirm" role="status">
+      <p class="stamp">Request logged</p>
+      <h3>Now pick your fifteen minutes</h3>
+      <p id="confirmLine"></p>
+      <div class="recap" id="recap"></div>
+      <a class="book" id="book" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Book the call</a>
+      <p class="undertext">Placeholder link &mdash; swap for the real booking URL</p>
+      <button class="restart" type="button" id="restart">Start over</button>
+    </div>
+  </div>
+
+  <div class="sticky">
+    <p id="stickyText">One tree company markets a county. <b>Pick yours above.</b></p>
+    <a href="#check">Book the call</a>
+  </div>
+
+  <footer>
+    <p>Your Algorithm LLC sells a qualified opportunity to present a bid to a willing homeowner. It
+    does not sell a completed estimate, a won job, or a guaranteed number of appointments.</p>
+    <p>Availability is confirmed on the call, not published here. Mock page for internal review:
+    nothing entered is transmitted or stored, and the booking link is a placeholder.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var COUNTIES = [
+    { n: 'Columbia', s: 'FL' }, { n: 'Suwannee', s: 'FL' }, { n: 'Alachua', s: 'FL' },
+    { n: 'Baker', s: 'FL' }, { n: 'Union', s: 'FL' }, { n: 'Bradford', s: 'FL' },
+    { n: 'Polk', s: 'FL' }, { n: 'Fulton', s: 'GA' }, { n: 'Cobb', s: 'GA' },
+    { n: 'Gwinnett', s: 'GA' }, { n: 'DeKalb', s: 'GA' }, { n: 'Clayton', s: 'GA' },
+    { n: 'Cherokee', s: 'GA' }, { n: 'Coweta', s: 'GA' }, { n: 'Carroll', s: 'GA' },
+    { n: 'Paulding', s: 'GA' }, { n: 'Newton', s: 'GA' }, { n: 'Walton', s: 'GA' },
+    { n: 'Rockdale', s: 'GA' }, { n: 'Spalding', s: 'GA' }, { n: 'Fayette', s: 'GA' },
+    { n: 'Barrow', s: 'GA' }, { n: 'Jackson', s: 'GA' }, { n: 'Clarke', s: 'GA' },
+    { n: 'Oconee', s: 'GA' }, { n: 'Morgan', s: 'GA' }, { n: 'Greene', s: 'GA' },
+    { n: 'Jasper', s: 'GA' }, { n: 'Butts', s: 'GA' }, { n: 'Lamar', s: 'GA' },
+    { n: 'Pike', s: 'GA' }, { n: 'Gordon', s: 'GA' }
+  ];
+
+  var REFUSALS = [
+    ['A job under five hundred dollars', 'The $500 potential-job minimum is the company-wide standard. Below it, the drive is worth more than the work.'],
+    ['An address outside your assigned ZIPs', 'Your ZIP list is assigned by name. Anything outside it is somebody else’s territory or nobody’s.'],
+    ['A homeowner who can’t say what they want done', 'If the scope is unknown, you cannot bid it. The setter keeps asking until it is a job, or drops it.'],
+    ['A “maybe”', 'A homeowner who is thinking about it is not an appointment. Nobody puts one on your calendar to hit a number.'],
+    ['A form fill', 'A submitted form is a name. A person answered, qualified and verified this one before you saw it.'],
+    ['A lead four other companies also bought', 'One tree company markets your county. You are not bidding against people who paid for the same name.']
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var chosen = null;
+  var zips = [];
+
+  // ---------- county grid ----------
+  var grid = $('grid');
+  COUNTIES.forEach(function (c, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    b.dataset.i = String(i);
+    b.innerHTML = c.n + '<small>' + c.s + '</small>';
+    b.addEventListener('click', function () { choose(i); });
+    grid.appendChild(b);
+  });
+
+  function minimap(name) {
+    var cols = 5, rows = 3, w = 84, h = 52, mine = 7;
+    var svg = '<svg viewBox="0 0 ' + cols * w + ' ' + rows * h + '" role="img" aria-label="' +
+      (name ? name + ' County lit, the counties around it dimmed' : 'A field of counties') + '">';
+    var i = 0;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var cls = 'mm-cell' + (name ? (i === mine ? ' mine' : ' dim') : '');
+        svg += '<rect class="' + cls + '" x="' + (c * w + 2) + '" y="' + (r * h + 2) + '" width="' + (w - 4) + '" height="' + (h - 4) + '"/>';
+        i++;
+      }
+    }
+    if (name) {
+      var mx = (mine % cols) * w + 8, my = Math.floor(mine / cols) * h + h / 2;
+      svg += '<text class="mm-txt on" x="' + mx + '" y="' + my + '">' + name.toUpperCase() + '</text>';
+      svg += '<text class="mm-txt on" x="' + mx + '" y="' + (my + 11) + '">YOURS ALONE</text>';
+    }
+    svg += '</svg>';
+    return svg;
+  }
+
+  function choose(i) {
+    chosen = COUNTIES[i];
+    grid.dataset.chosen = 'true';
+    Array.prototype.forEach.call(grid.querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.i === String(i)));
+    });
+    $('minimap').innerHTML = minimap(chosen.n);
+    $('rlabel').textContent = 'If it is open, it is yours alone';
+    $('rcounty').textContent = chosen.n + ' County, ' + chosen.s;
+    $('rbody').innerHTML = 'While you are running in ' + chosen.n + ', <span class="strong">not one other tree ' +
+      'company gets marketed to those homeowners</span>. Not one. Every one of the counties around it belongs to ' +
+      'somebody else on the same terms.<br><br>We do not publish who holds what &mdash; availability is confirmed on the call.';
+    $('countyField').value = chosen.n;
+    $('stateField').value = chosen.s;
+    $('stickyText').innerHTML = 'Checking <b>' + chosen.n + ' County, ' + chosen.s + '</b> &mdash; finish the four questions below.';
+    meter();
+  }
+
+  // ---------- zips ----------
+  function drawChips() {
+    var box = $('chips');
+    box.textContent = '';
+    if (!zips.length) {
+      var e = document.createElement('span');
+      e.className = 'chips-empty';
+      e.textContent = 'No ZIPs added yet';
+      box.appendChild(e);
+    }
+    zips.forEach(function (z, i) {
+      var c = document.createElement('span');
+      c.className = 'chip';
+      c.textContent = z;
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'Remove ' + z);
+      x.innerHTML = '&times;';
+      x.addEventListener('click', function () { zips.splice(i, 1); drawChips(); });
+      c.appendChild(x);
+      box.appendChild(c);
+    });
+    var s = $('zipsum');
+    if (zips.length) {
+      s.innerHTML = '<b>' + zips.length + ' ZIP' + (zips.length > 1 ? 's' : '') + '</b> &middot; 2,500 texts a day go into the ZIPs assigned to you, every day the territory runs.';
+    } else {
+      s.textContent = 'Optional. Adding them lets us check overlap before the call.';
+    }
+  }
+  $('zipInput').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ',') return;
+    e.preventDefault();
+    var v = this.value.replace(/\D/g, '').slice(0, 5);
+    if (v.length === 5 && zips.indexOf(v) === -1) { zips.push(v); this.value = ''; drawChips(); }
+  });
+
+  // ---------- capacity verdict ----------
+  function verdict() {
+    var cr = parseInt($('crews').value || '0', 10);
+    var es = parseInt($('estimates').value || '0', 10);
+    var box = $('verdict'), txt = $('verdictText');
+    if (!cr || !es) {
+      box.dataset.tone = '';
+      txt.textContent = 'Answer both and we’ll tell you here, before the call, whether this is worth your money.';
+      return;
+    }
+    if (cr === 1 || es <= 5) {
+      box.dataset.tone = 'stop';
+      txt.innerHTML = 'Straight answer: <strong>this would probably waste your money.</strong> ' +
+        'One truck, or an estimator with no room in the week, cannot work the volume this puts in front of you. ' +
+        'Tell us on the call and we will say the same thing.';
+    } else if (es <= 15) {
+      box.dataset.tone = 'warn';
+      txt.innerHTML = 'It can work, but <strong>your week is the limit, not the territory.</strong> ' +
+        'Worth talking about who bids the work before you buy anything.';
+    } else {
+      box.dataset.tone = 'good';
+      txt.innerHTML = '<strong>This is the shape that works.</strong> Enough crews to run the work and enough ' +
+        'room in the week to bid it. The call is about which ZIPs, and when you want it live.';
+    }
+    meter();
+  }
+  $('crews').addEventListener('change', verdict);
+  $('estimates').addEventListener('change', verdict);
+
+  // ---------- the standard ----------
+  var ul = $('refusals');
+  REFUSALS.forEach(function (r) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = r[0];
+    var p = document.createElement('p');
+    p.className = 'why';
+    p.textContent = r[1];
+    b.addEventListener('click', function () {
+      li.dataset.open = li.dataset.open === 'true' ? 'false' : 'true';
+      b.setAttribute('aria-expanded', li.dataset.open);
+    });
+    b.setAttribute('aria-expanded', 'false');
+    li.appendChild(b); li.appendChild(p);
+    ul.appendChild(li);
+  });
+
+  // ---------- terms ----------
+  function money() {
+    var w = parseInt($('weeks').value, 10);
+    $('weekCount').textContent = String(w);
+    var total = w * 1500 + 500;
+    $('money').textContent = '$' + total.toLocaleString('en-US');
+    $('moneyNote').innerHTML = '$1,500 &times; ' + w + ' week' + (w > 1 ? 's' : '') +
+      ', plus the $500 one-time setup. No contract &mdash; stop on any Monday.';
+  }
+  $('weeks').addEventListener('input', money);
+  money();
+
+  // ---------- form ----------
+  var form = $('check');
+  function meter() {
+    var need = ['business', 'name', 'phone', 'county', 'state', 'window'];
+    var done = 0;
+    need.forEach(function (n) { if (String(form.elements[n].value).trim()) done++; });
+    if (form.elements.consent.checked) done++;
+    if ($('crews').value && $('estimates').value) done++;
+    $('meterFill').style.width = Math.round(done / (need.length + 2) * 100) + '%';
+  }
+  Array.prototype.forEach.call(form.elements, function (el) {
+    el.addEventListener('input', meter);
+    el.addEventListener('change', meter);
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var missing = [], first = null;
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name || !el.required) return;
+      var empty = el.type === 'checkbox' ? !el.checked : !String(el.value).trim();
+      el.setAttribute('aria-invalid', empty ? 'true' : 'false');
+      if (empty) { missing.push(el.name); if (!first) first = el; }
+    });
+    if (missing.length) {
+      $('formErr').textContent = missing.length === 1 ? 'One field still needs filling in.' : missing.length + ' fields still need filling in.';
+      if (first) first.focus();
+      return;
+    }
+    $('formErr').textContent = '';
+    var d = new FormData(form);
+    var county = String(d.get('county')).trim();
+    var state = String(d.get('state')).trim().toUpperCase();
+    var recap = $('recap');
+    recap.textContent = '';
+    [['County', county + (state ? ', ' + state : '')],
+     ['Outfit', String(d.get('business')).trim()],
+     ['ZIPs given', zips.length ? zips.join(', ') : 'none'],
+     ['Crews', $('crews').options[$('crews').selectedIndex].text],
+     ['Call window', String(d.get('window'))]].forEach(function (row) {
+      var div = document.createElement('div');
+      var a = document.createElement('span'); a.textContent = row[0];
+      var b = document.createElement('span'); b.textContent = row[1];
+      div.appendChild(a); div.appendChild(b); recap.appendChild(div);
+    });
+    $('confirmLine').textContent = 'We check ' + county + (state ? ', ' + state : '') +
+      ' against the live territory map and text you the same day either way — whether it is open or already taken.';
+    form.setAttribute('data-hidden', 'true');
+    $('confirm').setAttribute('data-shown', 'true');
+    $('confirm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  $('restart').addEventListener('click', function () {
+    form.reset();
+    Array.prototype.forEach.call(form.elements, function (el) { el.removeAttribute('aria-invalid'); });
+    $('confirm').removeAttribute('data-shown');
+    form.removeAttribute('data-hidden');
+    meter();
+    form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  $('minimap').innerHTML = minimap(null);
+  drawChips();
+  meter();
+})();
+</script>
+
+</body>
+</html>
