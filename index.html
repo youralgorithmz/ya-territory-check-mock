@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Mock, shared by link only. Keep it out of search results. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>County Availability Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  /* ---- tokens: complete light palette on bare :root ---- */
+  :root {
+    --paper:      #E9EBE4;  /* surveyed map paper, cool green bias */
+    --surface:    #F7F8F4;
+    --surface-2:  #E1E4DA;
+    --ink:        #1B211C;
+    --muted:      #5F6A5E;  /* grey biased toward the pine ground */
+    --hair:       #C3C9BC;
+    --boundary:   #A8321E;  /* survey oxide red — the accent */
+    --boundary-s: #A8321E1F;
+    --ochre:      #8A7524;  /* "open county" fill */
+    --ochre-soft: #D9C36B33;
+    --good:       #2F6B45;
+    --grid:       #1B211C0D;
+    --shadow:     0 1px 0 #FFFFFFB3 inset, 0 12px 28px -18px #1B211C59;
+
+    --f-display: "Archivo Narrow", "Arial Narrow", Helvetica, sans-serif;
+    --f-body:    "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --f-mono:    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    --step--1: clamp(0.76rem, 0.74rem + 0.1vw, 0.82rem);
+    --step-0:  clamp(0.97rem, 0.95rem + 0.15vw, 1.05rem);
+    --step-1:  clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
+    --step-2:  clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+    --step-3:  clamp(2.1rem, 1.6rem + 2.4vw, 3.6rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #131711;
+      --surface:    #1C211A;
+      --surface-2:  #262C23;
+      --ink:        #E6E8E0;
+      --muted:      #9BA595;
+      --hair:       #39412F;
+      --boundary:   #E0664A;
+      --boundary-s: #E0664A26;
+      --ochre:      #C8AE5C;
+      --ochre-soft: #C8AE5C26;
+      --good:       #6DBE8A;
+      --grid:       #E6E8E00A;
+      --shadow:     0 1px 0 #FFFFFF0D inset, 0 14px 32px -18px #000000A6;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #131711;
+    --surface:    #1C211A;
+    --surface-2:  #262C23;
+    --ink:        #E6E8E0;
+    --muted:      #9BA595;
+    --hair:       #39412F;
+    --boundary:   #E0664A;
+    --boundary-s: #E0664A26;
+    --ochre:      #C8AE5C;
+    --ochre-soft: #C8AE5C26;
+    --good:       #6DBE8A;
+    --grid:       #E6E8E00A;
+    --shadow:     0 1px 0 #FFFFFF0D inset, 0 14px 32px -18px #000000A6;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg,   var(--grid) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg,  var(--grid) 0 1px, transparent 1px 34px);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: var(--step-0);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- mock notice ---- */
+  .notice {
+    background: var(--boundary);
+    color: #FFF4F0;
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.06em;
+    padding: 0.55rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    justify-content: center;
+    text-align: center;
+  }
+  .notice b { font-weight: 500; }
+  .notice span { opacity: 0.85; }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.1rem, 4vw, 2.5rem) 4rem;
+  }
+
+  /* ---- masthead ---- */
+  .masthead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--hair);
+    padding-bottom: 1rem;
+  }
+  .wordmark {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: var(--step-1);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .wordmark em {
+    font-style: normal;
+    color: var(--boundary);
+  }
+  .coords {
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* ---- hero ---- */
+  .hero { padding: clamp(2rem, 6vw, 4rem) 0 clamp(1.5rem, 4vw, 2.5rem); }
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--boundary);
+    margin: 0 0 1rem;
+  }
+  h1 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: var(--step-3);
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    margin: 0 0 1.1rem;
+    max-width: 22ch;
+  }
+  .standfirst {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--ink);
+    max-width: 54ch;
+    margin: 0;
+  }
+  .standfirst strong { font-weight: 700; }
+
+  /* ---- two-column body ---- */
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .columns { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---- the four promises ---- */
+  .promises {
+    list-style: none;
+    margin: 0 0 2.5rem;
+    padding: 0;
+    display: grid;
+    gap: 1.6rem;
+  }
+  .promises li {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0 1.25rem;
+    align-items: baseline;
+  }
+  @media (max-width: 520px) {
+    .promises li { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  }
+  .kind {
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding-top: 0.35rem;
+    border-top: 2px solid var(--boundary);
+  }
+  .promises h3 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: var(--step-1);
+    letter-spacing: 0.01em;
+    margin: 0 0 0.25rem;
+    text-wrap: balance;
+  }
+  .promises p { margin: 0; color: var(--muted); max-width: 46ch; }
+  .promises .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+  /* ---- the refusal ---- */
+  .refusal {
+    border: 1px solid var(--hair);
+    border-left: 3px solid var(--ochre);
+    background: var(--ochre-soft);
+    padding: 1.4rem 1.5rem;
+    margin: 0 0 2rem;
+  }
+  .refusal h4 {
+    font-family: var(--f-display);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: var(--step-0);
+    margin: 0 0 0.6rem;
+  }
+  .refusal p { margin: 0; color: var(--ink); max-width: 48ch; }
+
+  .map-figure { margin: 0; }
+  .map-figure svg { width: 100%; height: auto; display: block; }
+  .map-figure figcaption {
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin-top: 0.6rem;
+  }
+
+  /* ---- form card ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hair);
+    box-shadow: var(--shadow);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    position: sticky;
+    top: 1.5rem;
+  }
+  @media (max-width: 900px) { .card { position: static; } }
+
+  .card > h2 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: var(--step-2);
+    line-height: 1.05;
+    margin: 0 0 0.4rem;
+  }
+  .card > .lede { margin: 0 0 1.75rem; color: var(--muted); }
+
+  fieldset {
+    border: 0;
+    border-top: 1px solid var(--hair);
+    margin: 0 0 1.5rem;
+    padding: 1.25rem 0 0;
+  }
+  fieldset:first-of-type { border-top: 0; padding-top: 0; }
+  legend {
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--boundary);
+    padding: 0 0.6rem 0 0;
+  }
+
+  .field-grid { display: grid; gap: 1rem; }
+  .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 480px) { .two-up { grid-template-columns: 1fr; } }
+
+  label { display: block; }
+  .label-text {
+    display: block;
+    font-weight: 500;
+    font-size: var(--step--1);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .req { color: var(--boundary); }
+  .hint { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); font-size: var(--step--1); margin-top: 0.15rem; }
+
+  input[type="text"], input[type="tel"], input[type="email"], select, textarea {
+    width: 100%;
+    font-family: var(--f-body);
+    font-size: var(--step-0);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--hair);
+    border-radius: 2px;
+    padding: 0.6rem 0.7rem;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  input[name="zips"], input[name="county"] { font-family: var(--f-mono); }
+  textarea { resize: vertical; min-height: 4.5rem; }
+  select { appearance: none; background-image: none; }
+
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--boundary);
+    outline-offset: 2px;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--boundary);
+    box-shadow: 0 0 0 3px var(--boundary-s);
+  }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--boundary); background: var(--boundary-s); }
+
+  .consent {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: start;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+  .consent input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; accent-color: var(--boundary); }
+
+  .error {
+    color: var(--boundary);
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    margin: 0.35rem 0 0;
+    min-height: 0;
+  }
+  .form-error { margin: 0 0 1rem; }
+
+  button.submit {
+    width: 100%;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: var(--step-1);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #FFF4F0;
+    background: var(--boundary);
+    border: 0;
+    border-radius: 2px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    transition: transform 120ms ease, filter 120ms ease;
+  }
+  button.submit:hover { filter: brightness(1.08); }
+  button.submit:active { transform: translateY(1px); }
+
+  .terms {
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    color: var(--muted);
+    letter-spacing: 0.03em;
+    text-align: center;
+    margin: 1rem 0 0;
+  }
+
+  /* ---- confirmation ---- */
+  .confirm { display: none; }
+  .confirm[data-shown="true"] { display: block; }
+  form[data-hidden="true"] { display: none; }
+
+  .stamp {
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--good);
+    border: 1px solid var(--good);
+    display: inline-block;
+    padding: 0.3rem 0.6rem;
+    margin-bottom: 1.25rem;
+  }
+  .confirm h2 {
+    font-family: var(--f-display);
+    text-transform: uppercase;
+    font-size: var(--step-2);
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    margin: 0 0 0.75rem;
+  }
+  .confirm p { color: var(--muted); margin: 0 0 1.25rem; max-width: 46ch; }
+  .recap {
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    border: 1px solid var(--hair);
+    background: var(--paper);
+    padding: 0.9rem 1rem;
+    margin: 0 0 1.5rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .recap div { display: flex; justify-content: space-between; gap: 1rem; }
+  .recap dt, .recap span:first-child { color: var(--muted); }
+  .book {
+    display: block;
+    text-align: center;
+    font-family: var(--f-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: var(--step-1);
+    color: #FFF4F0;
+    background: var(--boundary);
+    text-decoration: none;
+    padding: 0.85rem 1rem;
+    border-radius: 2px;
+  }
+  .book:hover { filter: brightness(1.08); }
+  .mock-tag {
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    color: var(--boundary);
+    text-align: center;
+    margin: 0.6rem 0 0;
+  }
+  button.restart {
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: var(--step--1);
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0.5rem 0;
+    margin-top: 0.5rem;
+  }
+
+  footer {
+    border-top: 1px solid var(--hair);
+    margin-top: 3.5rem;
+    padding-top: 1.25rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+    display: grid;
+    gap: 0.5rem;
+  }
+  footer p { margin: 0; max-width: 70ch; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="notice">
+  <b>MOCK — NOT LIVE</b>
+  <span>Booking link is a placeholder · Draft, not owner-approved · Do not send to a contractor</span>
+</div>
+
+<div class="wrap">
+  <header class="masthead">
+    <p class="wordmark">Your <em>Algorithm</em></p>
+    <p class="coords">Territory desk · one contractor per county</p>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Territory availability</p>
+    <h1>Is your county still open?</h1>
+    <p class="standfirst">
+      One tree company markets a county. <strong>Check whether yours is taken</strong>, and book a
+      fifteen-minute call to see the ZIP codes, the volume, and the terms.
+    </p>
+  </section>
+
+  <div class="columns">
+    <!-- ---------- the argument ---------- -->
+    <div>
+      <ul class="promises">
+        <li>
+          <span class="kind">Volume</span>
+          <div>
+            <h3><span class="num">2,500</span> texts a day into your ZIP codes</h3>
+            <p>Assigned to you by ZIP, and metered. It is the input we control, so it is the input we commit to.</p>
+          </div>
+        </li>
+        <li>
+          <span class="kind">Standard</span>
+          <div>
+            <h3>A person reads every appointment before you do</h3>
+            <p>A setter answers the homeowner, qualifies the job against a $500 minimum, and verifies the address by hand.</p>
+          </div>
+        </li>
+        <li>
+          <span class="kind">Territory</span>
+          <div>
+            <h3>Your county is closed while you're in it</h3>
+            <p>No other tree company marketing in there while you run &mdash; and nobody for 30 days after you stop.</p>
+          </div>
+        </li>
+        <li>
+          <span class="kind">Terms</span>
+          <div>
+            <h3><span class="num">$1,500</span> a week. No contract.</h3>
+            <p>You pay for the week. We earn it again every Monday, or you stop.</p>
+          </div>
+        </li>
+      </ul>
+
+      <div class="refusal">
+        <h4>What never reaches your calendar</h4>
+        <p>
+          A job under five hundred dollars. An address outside your assigned ZIPs. A homeowner who
+          can't say what they want done. A &ldquo;maybe.&rdquo; A form fill. A lead four other
+          companies also bought.
+        </p>
+      </div>
+
+      <figure class="map-figure">
+        <svg viewBox="0 0 420 220" role="img" aria-label="A county map with one county lit and ringed, the surrounding counties dark.">
+          <g fill="none" stroke="var(--hair)" stroke-width="1">
+            <path d="M8 8h120v70H8zM128 8h130v70H128zM258 8h154v70H258z"/>
+            <path d="M8 78h120v64H8zM258 78h154v64H258z"/>
+            <path d="M8 142h120v70H8zM128 142h130v70H128zM258 142h154v70H258z"/>
+          </g>
+          <path d="M128 78h130v64H128z" fill="var(--ochre-soft)" stroke="var(--boundary)" stroke-width="2"/>
+          <g fill="var(--boundary)" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="1.5">
+            <text x="140" y="102">YOUR COUNTY</text>
+            <text x="140" y="118">CLOSED</text>
+          </g>
+          <g fill="var(--muted)" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1">
+            <text x="20" y="46">OPEN</text>
+            <text x="270" y="46">TAKEN</text>
+            <text x="20" y="112">TAKEN</text>
+            <text x="270" y="112">OPEN</text>
+            <text x="20" y="180">OPEN</text>
+            <text x="140" y="180">TAKEN</text>
+            <text x="270" y="180">OPEN</text>
+          </g>
+        </svg>
+        <figcaption>Illustrative. Actual availability is checked against the live territory map on the call.</figcaption>
+      </figure>
+    </div>
+
+    <!-- ---------- the form ---------- -->
+    <div class="card">
+      <form id="check" novalidate>
+        <h2>Check your county</h2>
+        <p class="lede">Four questions about your outfit, three about your territory. We text you back the same day.</p>
+
+        <p class="error form-error" id="formError" role="alert" aria-live="polite"></p>
+
+        <fieldset>
+          <legend>Your outfit</legend>
+          <div class="field-grid">
+            <label>
+              <span class="label-text">Business name <span class="req" aria-hidden="true">*</span></span>
+              <input type="text" name="business" autocomplete="organization" required>
+            </label>
+            <div class="two-up">
+              <label>
+                <span class="label-text">Your name <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" name="name" autocomplete="name" required>
+              </label>
+              <label>
+                <span class="label-text">Mobile <span class="req" aria-hidden="true">*</span></span>
+                <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="(555) 019-4477" required>
+              </label>
+            </div>
+            <label>
+              <span class="label-text">Email</span>
+              <input type="email" name="email" autocomplete="email">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>The territory</legend>
+          <div class="field-grid">
+            <div class="two-up">
+              <label>
+                <span class="label-text">County you want <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" name="county" placeholder="Columbia" required>
+              </label>
+              <label>
+                <span class="label-text">State <span class="req" aria-hidden="true">*</span></span>
+                <input type="text" name="state" placeholder="FL" maxlength="2" required>
+              </label>
+            </div>
+            <label>
+              <span class="label-text">ZIPs you already work
+                <span class="hint">Optional. Helps us see the overlap before the call.</span>
+              </span>
+              <input type="text" name="zips" placeholder="32055, 32024, 32038">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Capacity</legend>
+          <div class="field-grid">
+            <div class="two-up">
+              <label>
+                <span class="label-text">Crews running <span class="req" aria-hidden="true">*</span></span>
+                <select name="crews" required>
+                  <option value="">Select&hellip;</option>
+                  <option>1 truck</option>
+                  <option>2&ndash;3 trucks</option>
+                  <option>4&ndash;6 trucks</option>
+                  <option>7+ trucks</option>
+                </select>
+              </label>
+              <label>
+                <span class="label-text">Estimates you can run weekly <span class="req" aria-hidden="true">*</span></span>
+                <select name="estimates" required>
+                  <option value="">Select&hellip;</option>
+                  <option>Under 10</option>
+                  <option>10&ndash;20</option>
+                  <option>20&ndash;30</option>
+                  <option>30+</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span class="label-text">Who bids the work
+                <span class="hint">Optional. If one person bids everything, say so &mdash; it changes what we recommend.</span>
+              </span>
+              <input type="text" name="estimator" placeholder="Owner bids all of it">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>The call</legend>
+          <div class="field-grid">
+            <label>
+              <span class="label-text">Best window to reach you <span class="req" aria-hidden="true">*</span></span>
+              <select name="window" required>
+                <option value="">Select&hellip;</option>
+                <option>Early &mdash; before 8am</option>
+                <option>Mid-morning &mdash; 8am to 11am</option>
+                <option>Midday &mdash; 11am to 2pm</option>
+                <option>Afternoon &mdash; 2pm to 5pm</option>
+                <option>After the crews are in &mdash; after 5pm</option>
+              </select>
+            </label>
+            <label class="consent">
+              <input type="checkbox" name="consent" required>
+              <span>You can text and call me about this territory request. Message and data rates may apply; reply STOP to opt out.</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <button class="submit" type="submit">Check my county</button>
+        <p class="terms">$1,500/week &middot; $500 one-time setup &middot; No contract</p>
+      </form>
+
+      <div class="confirm" id="confirm" role="status">
+        <p class="stamp">Request logged</p>
+        <h2>Now pick your fifteen minutes</h2>
+        <p id="confirmLine">We'll text you the same day either way &mdash; whether the county is open or already taken.</p>
+        <div class="recap" id="recap"></div>
+        <a class="book" id="bookLink" href="https://example.com/your-algorithm/territory-check" target="_blank" rel="noopener noreferrer">Book the call</a>
+        <p class="mock-tag">Placeholder link &mdash; swap for the real booking URL</p>
+        <button class="restart" type="button" id="restart">Start over</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>
+      Your Algorithm LLC sells a qualified opportunity to present a bid to a willing homeowner. It
+      does not sell a completed estimate, a won job, or a guaranteed number of appointments.
+    </p>
+    <p>
+      Mock form for internal review. Nothing entered here is transmitted or stored anywhere, and the
+      booking link is a placeholder.
+    </p>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var form = document.getElementById('check');
+    var confirmPanel = document.getElementById('confirm');
+    var formError = document.getElementById('formError');
+    var recap = document.getElementById('recap');
+    var confirmLine = document.getElementById('confirmLine');
+
+    function row(label, value) {
+      var d = document.createElement('div');
+      var a = document.createElement('span');
+      var b = document.createElement('span');
+      a.textContent = label;
+      b.textContent = value;
+      d.appendChild(a);
+      d.appendChild(b);
+      return d;
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var missing = [];
+      var firstBad = null;
+
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (!el.name || !el.required) return;
+        var empty = el.type === 'checkbox' ? !el.checked : !String(el.value).trim();
+        el.setAttribute('aria-invalid', empty ? 'true' : 'false');
+        if (empty) {
+          missing.push(el.name);
+          if (!firstBad) firstBad = el;
+        }
+      });
+
+      if (missing.length) {
+        formError.textContent = missing.length === 1
+          ? 'One field still needs filling in.'
+          : missing.length + ' fields still need filling in.';
+        if (firstBad) firstBad.focus();
+        return;
+      }
+
+      formError.textContent = '';
+      var data = new FormData(form);
+      var county = String(data.get('county')).trim();
+      var state = String(data.get('state')).trim().toUpperCase();
+
+      recap.textContent = '';
+      recap.appendChild(row('County', county + (state ? ', ' + state : '')));
+      recap.appendChild(row('Outfit', String(data.get('business')).trim()));
+      recap.appendChild(row('Crews', String(data.get('crews'))));
+      recap.appendChild(row('Call window', String(data.get('window'))));
+      confirmLine.textContent = 'We check ' + county + (state ? ', ' + state : '') +
+        ' against the live territory map and text you the same day either way — whether it is open or already taken.';
+
+      form.setAttribute('data-hidden', 'true');
+      confirmPanel.setAttribute('data-shown', 'true');
+      confirmPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    document.getElementById('restart').addEventListener('click', function () {
+      form.reset();
+      Array.prototype.forEach.call(form.elements, function (el) { el.removeAttribute('aria-invalid'); });
+      confirmPanel.removeAttribute('data-shown');
+      form.removeAttribute('data-hidden');
+      form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  })();
+</script>
+
+</body>
+</html>
