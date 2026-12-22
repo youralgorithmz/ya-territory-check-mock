@@ -328,8 +328,8 @@
       <input type="range" id="weeks" min="1" max="12" value="4" step="1" aria-label="How many weeks">
       <span class="zipsum" style="margin:0"><b id="weekCount">4</b> weeks</span>
     </div>
-    <p class="money" id="money">$6,500</p>
-    <p class="money-note" id="moneyNote">$1,500 &times; 4 weeks, plus the $500 one-time setup. No contract &mdash; stop on any Monday.</p>
+    <p class="money" id="money">Up to $6,000</p>
+    <p class="money-note" id="moneyNote">At most $1,500 &times; 4 weeks. No setup fee. No contract &mdash; stop on any Monday.</p>
   </div>
 
   <!-- ---------- form ---------- -->
@@ -380,7 +380,7 @@
         </div>
       </fieldset>
       <button class="go" type="submit">Check my county</button>
-      <p class="undertext">$1,500/week &middot; $500 one-time setup &middot; No contract</p>
+      <p class="undertext">Up to $1,500/week &middot; No setup fee &middot; No contract</p>
     </form>
 
     <div class="confirm" id="confirm" role="status">
@@ -575,10 +575,10 @@
   function money() {
     var w = parseInt($('weeks').value, 10);
     $('weekCount').textContent = String(w);
-    var total = w * 1500 + 500;
-    $('money').textContent = '$' + total.toLocaleString('en-US');
-    $('moneyNote').innerHTML = '$1,500 &times; ' + w + ' week' + (w > 1 ? 's' : '') +
-      ', plus the $500 one-time setup. No contract &mdash; stop on any Monday.';
+    var total = w * 1500;
+    $('money').textContent = 'Up to $' + total.toLocaleString('en-US');
+    $('moneyNote').innerHTML = 'At most $1,500 &times; ' + w + ' week' + (w > 1 ? 's' : '') +
+      '. No setup fee. No contract &mdash; stop on any Monday.';
   }
   $('weeks').addEventListener('input', money);
   money();
